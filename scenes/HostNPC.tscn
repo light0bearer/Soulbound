@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Material_vane"]
+albedo_color = Color(0.25, 0.36, 0.29, 1)
+roughness = 0.92
+
+[sub_resource type="CapsuleMesh" id="Mesh_body"]
+material = SubResource("Material_vane")
+radius = 0.28
+height = 1.48
+
+[sub_resource type="SphereMesh" id="Mesh_hood"]
+material = SubResource("Material_vane")
+radius = 0.21
+height = 0.42
+
+[node name="Vane" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.74, 0)
+mesh = SubResource("Mesh_body")
+
+[node name="Hood" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.55, 0)
+mesh = SubResource("Mesh_hood")
