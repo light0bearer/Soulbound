@@ -1,3 +1,16 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Local signing material and exports
+*.keystore
+*.jks
+*.mobileprovision
+*.p12
+*.p8
+*.ipa
+*.apk
+*.aab
+*.xcarchive
+*.xcodeproj/
+/build/

@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="124" height="124" x="2" y="2" fill="#363d52" stroke="#212532" stroke-width="4" rx="14"/><g fill="#fff" transform="translate(12.322 12.322)scale(.101)"><path d="M105 673v33q407 354 814 0v-33z"/><path fill="#478cbf" d="m105 673 152 14q12 1 15 14l4 67 132 10 8-61q2-11 15-15h162q13 4 15 15l8 61 132-10 4-67q3-13 15-14l152-14V427q30-39 56-81-35-59-83-108-43 20-82 47-40-37-88-64 7-51 8-102-59-28-123-42-26 43-46 89-49-7-98 0-20-46-46-89-64 14-123 42 1 51 8 102-48 27-88 64-39-27-82-47-48 49-83 108 26 42 56 81zm0 33v39c0 276 813 276 814 0v-39l-134 12-5 69q-2 10-14 13l-162 11q-12 0-16-11l-10-65H446l-10 65q-4 11-16 11l-162-11q-12-3-14-13l-5-69z"/><path d="M483 600c0 34 58 34 58 0v-86c0-34-58-34-58 0z"/><circle cx="725" cy="526" r="90"/><circle cx="299" cy="526" r="90"/></g><g fill="#414042" transform="translate(12.322 12.322)scale(.101)"><circle cx="307" cy="532" r="60"/><circle cx="717" cy="532" r="60"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="stone"><stop stop-color="#21434b"/><stop offset="1" stop-color="#090e1b"/></radialGradient>
+    <linearGradient id="bronze" x2="0.4" y2="1"><stop stop-color="#fff5c3"/><stop offset="1" stop-color="#af633b"/></linearGradient>
+  </defs>
+  <path fill="url(#stone)" d="M0 0h512v512H0z"/>
+  <g fill="none" stroke="#b37b4c" stroke-width="4">
+    <circle cx="256" cy="256" r="189"/><circle cx="256" cy="256" r="176"/>
+    <path d="M256 38 411 256 256 474 101 256Z"/>
+  </g>
+  <path fill="#101825" stroke="#dca25f" stroke-width="6" d="M256 63 292 160 292 312 256 352 220 312 220 160Z"/>
+  <path fill="url(#bronze)" d="M256 77 284 161 284 313 256 341 228 313 228 161Z"/>
+  <path fill="#79432e" d="M256 96 275 163 275 308 256 330Z"/>
+  <path fill="url(#bronze)" d="M244 334h24v75l-12 21-12-21zM135 286l121 24 121-24-38 40-83 17-83-17z"/>
+  <path stroke="#95ffed" stroke-width="9" fill="#132830" d="M256 256 292 319 256 382 220 319Z"/>
+  <path fill="#8affea" d="M256 292 270 319 256 346 242 319Z"/>
+</svg>

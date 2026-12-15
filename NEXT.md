@@ -1,34 +1,25 @@
-# Koncept 02 · Revize a další krok
+# Koncept 03 · První test na telefonu
 
-## Co změnila revize
+## Postup ve větvích
 
-| Původní chování | Aktuální řešení | Co kontrolují testy |
-|---|---|---|
-| F1 a F2 zahodily rozehraný pokus. | Podržení H je jediná varianta. Restart je v pauze. | Původní klávesy běh neovlivní. |
-| Po výměně nositele mohl znovu ožít mrtvý strážce. | Místnost vytvoří jednoho strážce a jednu mříž na pokus. | Zranění, porážka i odemčení přežijí výměnu těla. |
-| Sklizeň neměla vliv na dostupné cesty z místnosti. | Páčení patří živému Vaneovi. Bonus k útoku patří čepeli. | Obě cesty a kombinace páčení, sklizně a úniku s Mirou. |
-| Při pauze běžely některé přechody dál. | Pauza zastaví strom scény, pozastavená akce se zruší. | Zastavený příchod, přerušení obou akcí, bezpečný návrat a restart. |
-| Kliknutí těsně před koncem útoku se ztratilo. | Posledních 120 ms může hráč zadat jeden další útok. | Druhá rána po předčasném kliknutí, blokace útoku při sklizni. |
-| Zranění nositele se ukazovalo u cíle. | Úbytek HP má vlastní místo a časovač pod nositelem. | Čitelnost vyžaduje kontrolu obrazu a posouzení hráčem. |
-| Po skončení zmizel stav hry. | Samostatný výsledek a lokální záznam posledního úniku. | Nový úspěch nahradí předchozí, prohra jej zachová, vadný soubor se ignoruje. |
+1. Vyvíjej společný kód ve větvi `mobile/ios`. Nejdřív prověř sestavení v Xcode a na iPhonu.
+2. Ověřený commit začleň do `mobile/android`. Změny společné logiky zjištěné na Androidu vrať i do primární větve. Exportní nastavení obou platforem udržuj vedle sebe.
+3. Pro návrat k desktopu použij `archive/windows-02`. Starší pravidla a podklady k vydání zůstávají v této větvi.
 
-## Zkouška s hráčem
+## iPhone jako první
 
-Dej hráči jen zadání „Dostaň meč z kobky.“ Během prvního pokusu neprozrazuj, co umí Vane. Ve druhém ho nech zkusit jinou cestu.
+- Zkontroluj obě orientace na šířku, výřez displeje, spodní indikátor a čitelnost replik. Zopakuj na kratším displeji a na tabletu.
+- Vyzkoušej pohyb současně s otáčením. Přejeď při rozhlížení přes akční tlačítko a sleduj nechtěné útoky. Zkus prstem sklouznout při sklizni.
+- Přepni aplikaci během příchodu, při páčení i během sklizně. Po návratu ověř pauzu a stav po pokračování. Zkus zamknout telefon.
+- Ověř zvuk, odezvu vibrací a vypínač vibrací. Sleduj reálné chování po deseti minutách hraní včetně zahřívání a plynulosti.
+- Při úplném ukončení zatím přežívá pouze záznam posledního úniku. Rozhodni, zda před rozšířením kobky přidat obnovu rozpracovaného pokusu.
 
-1. Pozoruj, kdy poprvé podrží H a co ho k tomu vedlo. Zrušení může znamenat změnu plánu i nedorozumění.
-2. Po výměně těla se zeptej, co podle něj zůstalo v meči a o co přišel. Podle čeho to poznal?
-3. Po průchodu se zeptej, koho podle sebe dostal ven. Kdyby se mohl vrátit o deset sekund, co by udělal jinak?
+## Android
 
-**Riziko** – Hráč může nejprve vypáčit zámek, pak sklidit Vanea a odejít s oběma výhodami. Pro tento pokus je to legitimní řešení. Pokud z něj při opakovaném hraní vznikne povinná rutina, další otázka zní, jakou hodnotu má živý Vane po průchodu. Nejdřív ověř motivaci, až potom měň pravidla nebo přidávej překážky.
+Zopakuj stejný scénář. Ověř systémové gesto Zpět, vysunutí systémové lišty, instalaci APK na ARM64 a výkon na slabším zařízení. Debug klíč je dočasný.
 
-## Rozhraní pro další scénu
+## Pozorování hráče
 
-- `ChamberRun.gd` spravuje stav těl, sklizeň, páčení a výsledek. `Main.gd` řídí vstupy, přechody, boj a konec. `Gate.gd` spravuje dosah, animaci, průchod a fyzickou zábranu. `Echo.gd` drží krátké repliky.
-- Signál `chamber_finished(result)` přijde jednou pro každý dokončený pokus. Další scénu má smysl otevřít pouze při `escaped == true`. Pole `carrier` určuje živého nositele, `route` první způsob otevření, `guard_hp` stav strážce na konci. Třeba po vypáčení může strážce ještě padnout.
-- `attack` a `vane_memory` popisují čepel. Pole `history` obsahuje pro každé tělo jméno, osud, zbývající HP, počet zásahů a počet ručních zrušení sklizně. Poslední položka úspěšného pokusu obsahuje zdraví při odchodu.
-- Po novém spuštění poskytuje `ExitRecord.new().latest()` poslední platný únik, jinak prázdný slovník. Zápis ověřuje verzi a obsah před nahrazením předchozího záznamu. Hra údaje nikam neposílá.
+Dej hráči jedinou instrukci „Dostaň meč z kobky.“ Sleduj, kdy pochopí, koho ovládá, zda objeví zámek, kolikrát omylem spustí nebo zruší sklizeň a co po výměně těla očekává od Miry. Ve druhém pokusu ho nech hledat jinou cestu. Zaznamenej okamžik první nejistoty i nechtěné dotyky.
 
-## Po mechanice
-
-Následující návrh příběhu má vyřešit tři otázky. Co chce sama čepel, proč by jí po odchodu měl nositel dál pomáhat a čím může skončit její existence? První scénu po kobce má smysl načrtnout pro živého Vanea i pro Miru s jeho vzpomínkou nebo bez ní. Zatím žádná odpověď není pevně daná.
+Automatické scénáře v Godotu pokrývají pravidla a směrování vstupu. Výsledky pozorování lidí i testů na fyzických telefonech teprve doplníme. Další lokace a děj za mříží zůstávají otevřené.

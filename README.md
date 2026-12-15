@@ -1,44 +1,46 @@
 # Soulbound · The Hero Harvester
 
-## Koncept 02 – Dvě cesty z kobky
+## Koncept 03 · Kobka na telefonu
 
-Jsi meč na zemi. Tvůj cíl je dostat se za mříž. Jenže někdo tě tam musí donést.
+Jsi meč ležící na zemi. Tvůj cíl je dostat se za mříž. Jenže někdo tě tam musí donést.
 
-**Windows** – Rozbal celý archiv a spusť `Soulbound.exe`. Soubor `Soulbound.pck` nech vedle něj.
+Hlavní vývoj probíhá ve větvi `mobile/ios`. Větev `mobile/android` přebírá stejnou scénu, pravidla i dotykové ovládání. Oba exportní profily jsou součástí tohoto projektu. Původní verzi s profilem Windows najdeš ve větvi `archive/windows-02`.
 
-**Godot** – Otevři `project.godot` v Godotu 4.7.2 a stiskni F5. Hlavní scéna je nastavená. Projekt používá režim GL Compatibility a nevyžaduje doplňky.
+### Ovládání na šířku
 
-| Vstup | Akce |
+| Dotyk | Co udělá |
 |---|---|
-| F na zemi | Zašeptej a přilákej nositele. |
-| WASD a myš | Pohyb a pohled |
-| Levé tlačítko | Útok. Zlatý kroužek označuje cíl v dosahu. |
-| Podrž H na 0,9 s | Sklizeň duše. Puštěním ji zrušíš. |
-| Podrž F u zámku na 1,5 s | Vane vypáčí zámek, pokud k němu zůstane otočený. |
-| Esc | Pauza a přehled posledního úniku. Esc nebo kliknutí pro návrat, R pro nový pokus. |
-| F po skončení | Začít znovu |
+| Zašeptat | Přiláká prvního nositele. |
+| Levý palec v dolní levé části | Posun od prvního dotyku udává směr a rychlost. |
+| Tah v pravé části mimo tlačítka | Otáčí pohled. Můžeš se přitom pohybovat. |
+| Zlatý kruh | Útok. Kroužek kolem středu obrazu označuje cíl v dosahu. |
+| Symbol zámku místo útoku | Vane se musí dívat na blízký zámek. Podrž 1,5 sekundy a počkej na zvednutí mříže. |
+| Tyrkysový kosočtverec | Podrž 0,9 sekundy pro sklizeň. Puštění nebo sklouznutí mimo tlačítko akci přeruší. |
+| Pauza vpravo nahoře | Pokračování, nový pokus, citlivost pohledu a vibrace. Nastavení vydrží do ukončení aplikace. |
 
-### Co má cenu vyzkoušet
+Do druhého pokusu zkus jinou cestu. Vane umí vypáčit zámek. Když ho zaživa sklidíš, čepel si ponechá vzpomínku a útok stoupne z 10 na 12. Mira má proti strážci s 22 životy šanci uspět na dvě rány. Když Vane zemře v boji, bonus nezískáš.
 
-- Projdi mříží bez jediného útoku. Vane umí zacházet se zámky.
-- Při druhém pokusu ho skliď dřív, než dojde ke dveřím. Mira převezme silnější čepel, ale zámek sama nevypáčí. Porážka strážce zvedne mříž.
-- Vyzkoušej obojí během jednoho pokusu. Záleží na pořadí. Mříž i strážce si při výměně těla svůj stav ponechají.
+Pozadí aplikace nebo ztráta zaměření zastaví hru a uvolní dotyky. Návrat vyžaduje pokračování. Úspěšný průchod se zapíše do `user://chamber-exit-v1.json`. Pokud systém proces ukončí, rozehraný pokus se neobnoví. Průchod za mříž zatím uzavírá prototyp.
 
-Sklizeň živého Vanea přidá čepeli 2 body útoku. Proti strážci s 22 HP tak stačí dvě rány místo tří. Hra tomu říká Kritický zásah. V prototypu je to pevný bonus. Pokud Vane v boji zemře, schopnost i vzpomínka zmizí. Po ztrátě posledního těla zůstaneš v kobce.
+### Spuštění ve vývoji
 
-### Kam sahá prototyp
-
-Průchod za mříž ukončí pokus. Hra zapíše poslední úspěšný výsledek do `user://chamber-exit-v1.json`. Ve Windows ho při standardním nastavení najdeš ve složce `%APPDATA%/Godot/app_userdata/Soulbound/`. Další neúspěch ho nesmaže. Nový pokus začíná s čistou čepelí. Ukládání rozehrané místnosti a další lokace zatím chybí.
-
-### Vývoj
-
-Po prvním importu spustíš automatický průchod z kořene projektu příkazem
+Otevři `project.godot` v Godotu 4.7.2. F5 na počítači spustí scénu s klávesnicí a myší. Pro náhled dotykového rozhraní se simulovaným výřezem použij poslední příkaz. Myš dokáže v náhledu zastoupit jeden prst.
 
 ```sh
 godot --headless --import
 godot --headless --fixed-fps 60 --script res://tests/FirstHarvest.gd
+godot --headless --fixed-fps 60 --script res://tests/TouchChamber.gd -- --cutout
+godot --resolution 1560x720 -- --touch --cutout
 ```
 
-Test používá vlastní dočasný záznam. Pro Windows je připravený exportní profil `Windows Desktop`. Po instalaci exportních šablon pro stejnou verzi Godotu lze hru sestavit příkazem `godot --headless --export-release "Windows Desktop" ../Soulbound.exe`.
+Obě sady používají vlastní dočasný záznam. Klávesnice pro ladění používá WASD, myš, F pro interakci, H pro sklizeň a Esc pro pauzu. Dotyky i klávesnice volají stejná pravidla v `scripts/Main.gd`.
 
-Technická revize, plán krátkého testu a otevřené otázky jsou v [NEXT.md](NEXT.md). Původní příběhová skica je v [LORE.md](LORE.md).
+### Nativní sestavení
+
+Použij exportní šablony pro přesnou verzi Godotu. Pracovní identifikátor obou aplikací je `cz.light0bearer.soulbound`. Před distribucí ho ověř ve svém vývojářském účtu. Podepisovací klíče a certifikáty zůstávají mimo repozitář.
+
+**iOS** · Prioritní platforma. V exportním profilu iOS lokálně vyplň App Store Team ID. Exportuj projekt do prázdné složky mimo zdrojové soubory. Na Macu otevři v Xcode soubor `Soulbound.xcodeproj`, v Signing & Capabilities vyber svůj tým a zvol simulátor nebo připojený telefon. Hru pro telefon sestav a podepiš v Xcode. Profil používá volbu Export Project Only.
+
+**Android** · V nastavení editoru nastav Android SDK, JDK a ladicí klíč. Profil Android používá ARM64 pro telefon a x86_64 pro testy na emulátoru. Příklad lokálního sestavení je `godot --headless --export-debug Android ../Soulbound.apk`. Pro distribuci bude potřeba vlastní vydavatelský podpis.
+
+Plán testů na zařízení je v [NEXT.md](NEXT.md). Příběhová skica zůstává v [LORE.md](LORE.md).
