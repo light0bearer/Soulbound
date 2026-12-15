@@ -18,6 +18,7 @@ const BUFFER := 0.12
 @onready var voice := $Voice
 @onready var gate := $Gate
 @onready var pause := $Pause
+@onready var touch := $HUD/Touch
 
 var record: ExitRecord
 var state := State.GROUND
@@ -30,6 +31,8 @@ var engaged := false
 
 
 func _ready() -> void:
+	player.touch_mode = touch.enabled
+	hud.visible = not touch.enabled
 	record = ExitRecord.new(get_tree().get_meta("exit_path", ExitRecord.DEFAULT_PATH))
 	hud.previous = record.latest()
 	enemy = GUARD_SCENE.instantiate()
@@ -55,6 +58,7 @@ func restart() -> void:
 
 
 func _on_pause() -> void:
+	touch.clear_contacts()
 	if run.action != Run.Action.NONE:
 		voice.stop()
 		run.interrupt()
@@ -66,14 +70,25 @@ func _on_pause() -> void:
 func _on_resume() -> void:
 	hud.suspended = false
 	hud.queue_redraw()
-	if state == State.POSSESSED and DisplayServer.get_name() != "headless":
+	if not touch.enabled and state == State.POSSESSED and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if restarting:
+	for action in [&"interact", &"attack", &"harvest"]:
+		if event.is_action_pressed(action):
+			command(action, true)
+			return
+		if event.is_action_released(action):
+			command(action, false)
+			return
+
+
+# The keyboard and all touch contacts use the same rules and timers.
+func command(action: StringName, down: bool) -> void:
+	if restarting or pause.suspended:
 		return
-	if event.is_action_pressed("interact"):
+	if down and action == &"interact":
 		match state:
 			State.GROUND:
 				_whisper()
@@ -82,13 +97,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			State.FINISHED:
 				restart()
 	elif state == State.POSSESSED:
-		if event.is_action_pressed("harvest"):
+		if down and action == &"harvest":
 			_start_action(Run.Action.HARVEST)
-		elif event.is_action_released("harvest") and run.action == Run.Action.HARVEST:
+		elif not down and action == &"harvest" and run.action == Run.Action.HARVEST:
 			_cancel_action()
-		elif event.is_action_released("interact") and run.action == Run.Action.PICK:
+		elif not down and action == &"interact" and run.action == Run.Action.PICK:
 			_cancel_action()
-		elif event.is_action_pressed("attack") and recovery <= BUFFER and run.action == Run.Action.NONE:
+		elif down and action == &"attack" and recovery <= BUFFER and run.action == Run.Action.NONE:
 			attack_pending = true
 
 
@@ -216,6 +231,7 @@ func _strike() -> void:
 	run.hits += 1
 	enemy.take_damage(dealt)
 	hud.guard_hp = enemy.hp
+	touch.pulse(22)
 	voice.play_cue("hit")
 	if enemy.hp == 0:
 		hud.targeted = false
@@ -231,6 +247,7 @@ func _unlock(route: Run.Route) -> void:
 	if not run.unlock(route):
 		return
 	gate.unlock()
+	touch.pulse(48)
 	voice.play_cue("gate")
 	hud.feedback("Zámek povolil" if route == Run.Route.LOCK else "Strážce padl • Mříž se zvedá", 1.35)
 
@@ -246,6 +263,7 @@ func damage_host(amount: int) -> void:
 
 
 func _end_host(fate: Run.Fate) -> void:
+	touch.clear_contacts()
 	state = State.FALLING
 	attack_pending = false
 	recovery = 0.0
@@ -253,6 +271,7 @@ func _end_host(fate: Run.Fate) -> void:
 	_show_guard(false)
 	var harvested := fate == Run.Fate.HARVESTED
 	hud.drop(harvested)
+	touch.pulse(85 if harvested else 55)
 	voice.play_cue("harvest" if harvested else "death")
 	await player.drop(host_spawn.global_position)
 	if run.finished():
@@ -273,6 +292,7 @@ func _escape() -> void:
 
 
 func _finish() -> void:
+	touch.clear_contacts()
 	state = State.FINISHED
 	attack_pending = false
 	var report := run.outcome(enemy.hp if _guard_alive() else 0)

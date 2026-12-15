@@ -14,6 +14,8 @@ const READY := Vector3(0.58, -0.12, -0.12)
 @onready var blade: Node3D = $Blade
 @onready var torch: OmniLight3D = $Torch
 var possessed := false
+var touch_mode := false
+var thumb := Vector2.ZERO
 var swing: Tween
 var lower_blade := false
 
@@ -40,7 +42,7 @@ func possess(focus: Vector3) -> void:
 	blade.rotation = READY
 	blade.show()
 	possessed = true
-	if DisplayServer.get_name() != "headless":
+	if not touch_mode and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -95,10 +97,15 @@ func slash() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not possessed:
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.screen_relative.x * LOOK_SENSITIVITY)
-		camera.rotation.x = clampf(camera.rotation.x - event.screen_relative.y * LOOK_SENSITIVITY,
-			deg_to_rad(-80.0), deg_to_rad(80.0))
+	if not touch_mode and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		look(event.screen_relative * LOOK_SENSITIVITY)
+
+
+func look(angles: Vector2) -> void:
+	if not possessed:
+		return
+	rotate_y(-angles.x)
+	camera.rotation.x = clampf(camera.rotation.x - angles.y, deg_to_rad(-80), deg_to_rad(80))
 
 
 func _physics_process(delta: float) -> void:
@@ -107,6 +114,7 @@ func _physics_process(delta: float) -> void:
 	var rest := GRIP + Vector3.DOWN * 0.46 if lower_blade else GRIP
 	blade.position = blade.position.lerp(rest, 1.0 - exp(-delta * 9.0))
 	var movement := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	movement = (movement + thumb).limit_length()
 	var direction := basis * Vector3(movement.x, 0.0, movement.y)
 	velocity.x = direction.x * WALK_SPEED
 	velocity.z = direction.z * WALK_SPEED

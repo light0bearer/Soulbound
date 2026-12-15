@@ -1,6 +1,6 @@
 extends Node
 
-# The only always-processing node. Pausing also freezes tweens, audio, HUD and
+# Shares pause handling with touch controls. Pausing also freezes tweens, audio, HUD and
 # the approach / pickup transition. A resume click never becomes an attack.
 signal interrupted
 signal resumed
@@ -13,8 +13,15 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready():
+	if not is_node_ready():
+		return
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		suspend()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if suspended:
+			resume()
+		else:
+			suspend()
 
 
 func suspend() -> void:
